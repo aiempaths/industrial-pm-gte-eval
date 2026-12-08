@@ -87,8 +87,8 @@ export ENGINE_PREDICT_URL=http://127.0.0.1:5002/predict ENGINE_GTE_URL=http://12
 `venv\Scripts\python.exe scripts\publish_results.py` (add `--no-push` to preview), or just
 let the background poster do it — it runs hourly and at logon, and only commits/pushes
 when results changed. Guards on every publish: SHA-256 lock verification (aborts on
-mismatch), path-leak guard (aborts on any `C:\Users\…` / username in the publish set),
-allowlist-only `git add`.
+mismatch), path-leak guard (aborts on any local absolute user path or machine username
+in the publish set), allowlist-only `git add`.
 
 ## Caveats
 
