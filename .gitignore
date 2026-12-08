@@ -1,0 +1,10 @@
+# local environments & runtime artifacts (never publish)
+venv/
+__pycache__/
+*.pyc
+*.log
+*.log.*
+*.pid
+*.lock
+.env
+outputs/

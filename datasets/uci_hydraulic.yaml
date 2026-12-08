@@ -1,0 +1,51 @@
+# UCI Hydraulic System Condition Monitoring
+# https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems
+# Expected local layout: ${VAULT_DATA_DIR}/raw/uci_hydraulic/*.csv (sensor rows) +
+# profile_full.txt (per-cycle fault grades). Ingestion (follow-up step) joins them per row;
+# this config is validated loudly at build time -- no guessed columns/units.
+dataset: uci_hydraulic
+description: Pump, valves, cooler, accumulator with graded fault severities. Closest match
+  to commercial hydronic / boiler / pump-skid loops; shows early detection of valve
+  degradation and internal pump leakage.
+data:
+  path: ${VAULT_DATA_DIR}/raw/uci_hydraulic
+  format: csv
+  timestamp_column: null        # single long multivariate recording; row order is time
+  asset_id_column: null
+  columns:                      # canonical tag -> raw column + unit
+    pressure_ps1: {source: PS1, unit: bar}
+    pressure_ps2: {source: PS2, unit: bar}
+    pressure_ps3: {source: PS3, unit: bar}
+    pressure_ps4: {source: PS4, unit: bar}
+    pressure_ps5: {source: PS5, unit: bar}
+    pressure_ps6: {source: PS6, unit: bar}
+    motor_power:  {source: EPS1, unit: W}
+    flow_fs1:     {source: FS1, unit: l/min}
+    flow_fs2:     {source: FS2, unit: l/min}
+    temperature_ts1: {source: TS1, unit: degC}
+    temperature_ts2: {source: TS2, unit: degC}
+    temperature_ts3: {source: TS3, unit: degC}
+    temperature_ts4: {source: TS4, unit: degC}
+    vibration:    {source: VS1, unit: mm/s}
+    cooler_condition:   {source: cooler_condition,   unit: grade}   # 3=close to nominal, 2=reduced, 1=fault
+    valve_condition:    {source: valve_condition,    unit: grade}   # 100=nominal, <100 degraded
+    pump_leakage:       {source: internal_pump_leakage, unit: flag} # 0 none, 1 slight, 2 severe
+    accumulator_pressure: {source: accumulator_pressure, unit: bar} # 130 nominal, 115/100 degraded
+label_rule:
+  mode: threshold_any            # window faulty if ANY of these rules fires
+  rules:
+    - {key: valve_condition, op: min_lt, threshold: 100}
+    - {key: pump_leakage, op: max_ge, threshold: 1}
+    - {key: cooler_condition, op: min_lt, threshold: 3}
+    - {key: accumulator_pressure, op: min_lt, threshold: 115}
+quality:
+  max_missing_fraction: 0.10
+  max_duplicate_fraction: 0.01
+  minimum_rows: 1000
+features:
+  window: 100
+  step: 50
+split:
+  mode: temporal                # last holdout_fraction of windows = holdout (locked)
+  holdout_fraction: 0.30
+  seed: 13                      # used when mode: stratified

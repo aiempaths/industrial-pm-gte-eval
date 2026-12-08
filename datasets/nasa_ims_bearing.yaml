@@ -1,0 +1,28 @@
+# NASA IMS Bearing Run-to-Failure Dataset
+# Accelerometer vibration recorded continuously until actual bearing failure (3 test rigs).
+# Classic HOLD -> WATCH -> ACT days before a seized bearing forces an emergency shutdown.
+# Expected local layout: ${VAULT_DATA_DIR}/raw/nasa_ims_bearing/<rig>/*.txt (or csv) with
+# an accelerometer column per file.
+dataset: nasa_ims_bearing
+description: Run-to-failure bearing vibration; clean transition from healthy to failure.
+data:
+  path: ${VAULT_DATA_DIR}/raw/nasa_ims_bearing
+  format: txt                    # one accelerometer value per line, or csv with column below
+  timestamp_column: null         # files are ordered snapshots; use row order
+  asset_id_column: rig           # derived from subdirectory name
+  columns:
+    vibration: {source: accel, unit: g}
+label_rule:
+  mode: tail_fraction            # last fraction of each run before failure = pre-failure proxy
+  fraction: 0.10                 # NOT failure ground truth -- proximity-to-failure proxy
+quality:
+  max_missing_fraction: 0.05
+  max_duplicate_fraction: 0.01
+  minimum_rows_per_asset: 1000
+features:
+  window: 100
+  step: 50
+split:
+  mode: temporal                 # later runs/windows = holdout; natural for run-to-failure
+  holdout_fraction: 0.30
+  seed: 13

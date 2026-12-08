@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locked holdout for industrial-pm-gte-eval",
+  "type": "object",
+  "required": ["dataset", "created_at", "label_rule", "split", "train", "holdout"],
+  "properties": {
+    "dataset": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "label_rule": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "domain_proxy_labels_not_operator_ground_truth"},
+        "mode": {"enum": ["threshold", "threshold_any", "tail_fraction"]},
+        "window": {"type": "integer"},
+        "step": {"type": "integer"}
+      }
+    },
+    "split": {
+      "type": "object",
+      "properties": {
+        "mode": {"enum": ["locked_temporal_last_fraction_holdout", "locked_stratified_random_holdout"]},
+        "seed": {"type": ["integer", "null"]},
+        "holdout_fraction": {"type": "number"},
+        "train_windows": {"type": "integer"},
+        "holdout_windows": {"type": "integer"},
+        "train_positives": {"type": "integer"},
+        "holdout_positives": {"type": "integer"}
+      }
+    },
+    "train": {"type": "array", "items": {"$ref": "#/$defs/window"}},
+    "holdout": {"type": "array", "items": {"$ref": "#/$defs/window"}}
+  },
+  "$defs": {
+    "window": {
+      "type": "object",
+      "required": ["window_id", "label", "outcome_label", "sensors"],
+      "properties": {
+        "window_id": {"type": "string"},
+        "asset": {"type": ["string", "null"]},
+        "start_index": {"type": "integer"},
+        "end_index": {"type": "integer"},
+        "timestamp_start": {"type": ["string", "null"]},
+        "timestamp_end": {"type": ["string", "null"]},
+        "label": {"type": "integer", "enum": [0, 1]},
+        "outcome_label": {"enum": ["normal", "anomaly"]},
+        "sensors": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "number"}}}
+      }
+    }
+  }
+}
