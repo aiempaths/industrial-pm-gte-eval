@@ -1,0 +1,141 @@
+{
+  "alert_ratio": 2.0,
+  "alert_rule": "alert iff allow_alert and anomaly_score >= alert_ratio and closeness_anomaly <= anomaly_closeness_max",
+  "allow_alert": false,
+  "anomaly_closeness_max": 96.95330440777192,
+  "holdout_locked": "../industrial-pm-eval/holdouts/uci_hydraulic_holdout.json",
+  "holdout_sha256": "eb0b2ada59625caf7d1e99292c20121c2f619468c3dc2eec04c8948f0978f4eb",
+  "holdout_used_for_tuning": false,
+  "label_rule_in_holdout": {
+    "mode": "threshold_any",
+    "rule": "{\"mode\": \"threshold_any\", \"rules\": [{\"key\": \"valve_condition\", \"op\": \"min_lt\", \"threshold\": 90}, {\"key\": \"pump_leakage\", \"op\": \"max_ge\", \"threshold\": 2}]}",
+    "step": 25,
+    "type": "domain_proxy_labels_not_operator_ground_truth",
+    "window": 50
+  },
+  "label_source": "holdout_proxy_labels",
+  "labels_confirmed": false,
+  "router": "two_sided",
+  "scorer": {
+    "aggregator": "max",
+    "k": 5,
+    "reducer": "mean",
+    "whiten_mode": "zscore"
+  },
+  "source": null,
+  "top_candidates": [
+    {
+      "alert_ratio": 2.0,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.8737864077669902,
+      "fn": 0,
+      "fp": 13,
+      "precision": 0.7758620689655172,
+      "recall": 1.0,
+      "tp": 45
+    },
+    {
+      "alert_ratio": 1.75,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.8653846153846153,
+      "fn": 0,
+      "fp": 14,
+      "precision": 0.7627118644067796,
+      "recall": 1.0,
+      "tp": 45
+    },
+    {
+      "alert_ratio": 0.5,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.8490566037735848,
+      "fn": 0,
+      "fp": 16,
+      "precision": 0.7377049180327869,
+      "recall": 1.0,
+      "tp": 45
+    },
+    {
+      "alert_ratio": 0.75,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.8490566037735848,
+      "fn": 0,
+      "fp": 16,
+      "precision": 0.7377049180327869,
+      "recall": 1.0,
+      "tp": 45
+    },
+    {
+      "alert_ratio": 1.0,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.8490566037735848,
+      "fn": 0,
+      "fp": 16,
+      "precision": 0.7377049180327869,
+      "recall": 1.0,
+      "tp": 45
+    },
+    {
+      "alert_ratio": 1.25,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.8490566037735848,
+      "fn": 0,
+      "fp": 16,
+      "precision": 0.7377049180327869,
+      "recall": 1.0,
+      "tp": 45
+    },
+    {
+      "alert_ratio": 1.5,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.8490566037735848,
+      "fn": 0,
+      "fp": 16,
+      "precision": 0.7377049180327869,
+      "recall": 1.0,
+      "tp": 45
+    },
+    {
+      "alert_ratio": 83.48299262926001,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.7692307692307693,
+      "fn": 10,
+      "fp": 11,
+      "precision": 0.7608695652173914,
+      "recall": 0.7777777777777778,
+      "tp": 35
+    },
+    {
+      "alert_ratio": 209032068.70965064,
+      "anomaly_closeness_max": 96.95330440777192,
+      "f1": 0.7560975609756098,
+      "fn": 14,
+      "fp": 6,
+      "precision": 0.8378378378378378,
+      "recall": 0.6888888888888889,
+      "tp": 31
+    },
+    {
+      "alert_ratio": 0.5,
+      "anomaly_closeness_max": 4.0,
+      "f1": 0.7142857142857143,
+      "fn": 20,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "tp": 25
+    }
+  ],
+  "train_best": {
+    "alert_ratio": 2.0,
+    "anomaly_closeness_max": 96.95330440777192,
+    "f1": 0.8737864077669902,
+    "fn": 0,
+    "fp": 13,
+    "precision": 0.7758620689655172,
+    "recall": 1.0,
+    "tp": 45
+  },
+  "train_positives": 45,
+  "train_scored_windows": 61,
+  "tuned_on": "train_only"
+}

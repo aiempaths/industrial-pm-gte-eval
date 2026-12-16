@@ -7,9 +7,8 @@ history records when each result set was published.
 
 | dataset | split mode | holdout windows (pos) | train best F1 (P/R) | ROC-AUC | PR-AUC | best F1 @thr | confusion | holdout sha256 |
 |---|---|---|---|---|---|---|---|---|
-| nasa_ims_bearing | pending first build (`scripts/build_holdout.py --config datasets/nasa_ims_bearing.yaml`) | - | - | - | - | - | - | - |
-| nln_emp_pump | pending first build (`scripts/build_holdout.py --config datasets/nln_emp_pump.yaml`) | - | - | - | - | - | - | - |
-| uci_hydraulic | pending first build (`scripts/build_holdout.py --config datasets/uci_hydraulic.yaml`) | - | - | - | - | - | - | - |
+| nasa_ims_bearing | locked_stratified_random_holdout (seed 13) | 55 (3) | 0.970 (1.000/0.941) | 1.000 | 1.000 | 1.000 @ 3467220973.2152 | [52, 0] / [0, 3] | `d1ab34a22bf8a7ab…` |
+| uci_hydraulic | locked_stratified_random_holdout (seed 13) | 26 (21) | 0.874 (0.776/1.000) | 0.614 | 0.903 | 0.894 @ 1.7835 | [0, 5] / [0, 21] | `eb0b2ada59625caf…` |
 
 ## Caveats
 

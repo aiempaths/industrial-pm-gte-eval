@@ -9,43 +9,47 @@ description: Pump, valves, cooler, accumulator with graded fault severities. Clo
   degradation and internal pump leakage.
 data:
   path: ${VAULT_DATA_DIR}/raw/uci_hydraulic
-  format: csv
-  timestamp_column: null        # single long multivariate recording; row order is time
-  asset_id_column: null
-  columns:                      # canonical tag -> raw column + unit
-    pressure_ps1: {source: PS1, unit: bar}
-    pressure_ps2: {source: PS2, unit: bar}
-    pressure_ps3: {source: PS3, unit: bar}
-    pressure_ps4: {source: PS4, unit: bar}
-    pressure_ps5: {source: PS5, unit: bar}
-    pressure_ps6: {source: PS6, unit: bar}
-    motor_power:  {source: EPS1, unit: W}
-    flow_fs1:     {source: FS1, unit: l/min}
-    flow_fs2:     {source: FS2, unit: l/min}
-    temperature_ts1: {source: TS1, unit: degC}
-    temperature_ts2: {source: TS2, unit: degC}
-    temperature_ts3: {source: TS3, unit: degC}
-    temperature_ts4: {source: TS4, unit: degC}
-    vibration:    {source: VS1, unit: mm/s}
-    cooler_condition:   {source: cooler_condition,   unit: grade}   # 3=close to nominal, 2=reduced, 1=fault
-    valve_condition:    {source: valve_condition,    unit: grade}   # 100=nominal, <100 degraded
-    pump_leakage:       {source: internal_pump_leakage, unit: flag} # 0 none, 1 slight, 2 severe
-    accumulator_pressure: {source: accumulator_pressure, unit: bar} # 130 nominal, 115/100 degraded
+  format: json_records          # converted layout: one cycle_XXXX.json per cycle
+  record_glob: cycle_*.json
+  asset_id_column: null         # single rig
+  columns:                      # canonical tag -> JSON field + unit (mean per 60s cycle)
+    pressure_ps1: {source: pressure_ps1, unit: bar}
+    pressure_ps2: {source: pressure_ps2, unit: bar}
+    pressure_ps3: {source: pressure_ps3, unit: bar}
+    pressure_ps4: {source: pressure_ps4, unit: bar}
+    pressure_ps5: {source: pressure_ps5, unit: bar}
+    pressure_ps6: {source: pressure_ps6, unit: bar}
+    motor_power:  {source: motor_power, unit: W}
+    flow_fs1:     {source: flow_fs1, unit: l/min}
+    flow_fs2:     {source: flow_fs2, unit: l/min}
+    temp_ts1:     {source: temp_ts1, unit: degC}
+    temp_ts2:     {source: temp_ts2, unit: degC}
+    temp_ts3:     {source: temp_ts3, unit: degC}
+    temp_ts4:     {source: temp_ts4, unit: degC}
+    vibration:    {source: vibration, unit: mm/s}
+    cooling_efficiency: {source: cooling_efficiency, unit: factor}
+    cooling_power:      {source: cooling_power, unit: kW}
+    efficiency_factor:  {source: efficiency_factor, unit: factor}
+  label_fields: [cooler_condition, valve_condition, pump_leakage, accumulator_pressure, stable_flag]
 label_rule:
-  mode: threshold_any            # window faulty if ANY of these rules fires
+  mode: threshold_any            # window faulty if ANY of these rules fires over the window
   rules:
-    - {key: valve_condition, op: min_lt, threshold: 100}
-    - {key: pump_leakage, op: max_ge, threshold: 1}
-    - {key: cooler_condition, op: min_lt, threshold: 3}
-    - {key: accumulator_pressure, op: min_lt, threshold: 115}
+    # severe grades only: valve_condition 100=nominal, 90/80/73 degraded; pump_leakage 0 none, 2 severe.
+    # cooler_condition is on a different scale in the converted records (3/20/100) and never fires
+    # at <3, so it is dropped; accumulator_pressure correlates with valve/leak and over-labels
+    # (92% positives), so it is dropped too.
+    - {key: valve_condition, op: min_lt, threshold: 90}
+    - {key: pump_leakage, op: max_ge, threshold: 2}
 quality:
   max_missing_fraction: 0.10
   max_duplicate_fraction: 0.01
   minimum_rows: 1000
 features:
-  window: 100
-  step: 50
+  window: 50        # 50 cycles ~ 50 min of rig time
+  step: 25
 split:
-  mode: temporal                # last holdout_fraction of windows = holdout (locked)
+  mode: stratified              # temporal tail is all-fault under the proxy label rules (degenerate
+                                 # holdout: 27/27 positive), so use the seeded stratified split
+                                 # (same rationale as the geomag Kp holdout)
   holdout_fraction: 0.30
-  seed: 13                      # used when mode: stratified
+  seed: 13

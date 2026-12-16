@@ -1,0 +1,141 @@
+{
+  "alert_ratio": 1.5,
+  "alert_rule": "alert iff allow_alert and anomaly_score >= alert_ratio and closeness_anomaly <= anomaly_closeness_max",
+  "allow_alert": false,
+  "anomaly_closeness_max": 23.756522203825984,
+  "holdout_locked": "../industrial-pm-eval/holdouts/nasa_ims_bearing_holdout.json",
+  "holdout_sha256": "d1ab34a22bf8a7abe6157edd4e162cef4701400af08fa2a0eb83a039284a7e16",
+  "holdout_used_for_tuning": false,
+  "label_rule_in_holdout": {
+    "mode": "field",
+    "rule": "{\"key\": \"pre_failure\", \"mode\": \"field\"}",
+    "step": 50,
+    "type": "domain_proxy_labels_not_operator_ground_truth",
+    "window": 100
+  },
+  "label_source": "holdout_proxy_labels",
+  "labels_confirmed": false,
+  "router": "two_sided",
+  "scorer": {
+    "aggregator": "max",
+    "k": 5,
+    "reducer": "mean",
+    "whiten_mode": "zscore"
+  },
+  "source": null,
+  "top_candidates": [
+    {
+      "alert_ratio": 1.5,
+      "anomaly_closeness_max": 23.756522203825984,
+      "f1": 0.9696969696969697,
+      "fn": 1,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.9411764705882353,
+      "tp": 16
+    },
+    {
+      "alert_ratio": 1.0,
+      "anomaly_closeness_max": 23.756522203825984,
+      "f1": 0.9444444444444444,
+      "fn": 0,
+      "fp": 2,
+      "precision": 0.8947368421052632,
+      "recall": 1.0,
+      "tp": 17
+    },
+    {
+      "alert_ratio": 1.25,
+      "anomaly_closeness_max": 23.756522203825984,
+      "f1": 0.9444444444444444,
+      "fn": 0,
+      "fp": 2,
+      "precision": 0.8947368421052632,
+      "recall": 1.0,
+      "tp": 17
+    },
+    {
+      "alert_ratio": 1.6218403488842177,
+      "anomaly_closeness_max": 23.756522203825984,
+      "f1": 0.8666666666666666,
+      "fn": 4,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.7647058823529411,
+      "tp": 13
+    },
+    {
+      "alert_ratio": 1.75,
+      "anomaly_closeness_max": 23.756522203825984,
+      "f1": 0.7857142857142858,
+      "fn": 6,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.6470588235294118,
+      "tp": 11
+    },
+    {
+      "alert_ratio": 2.0,
+      "anomaly_closeness_max": 23.756522203825984,
+      "f1": 0.7857142857142858,
+      "fn": 6,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.6470588235294118,
+      "tp": 11
+    },
+    {
+      "alert_ratio": 1.5,
+      "anomaly_closeness_max": 5.0,
+      "f1": 0.7407407407407407,
+      "fn": 7,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.5882352941176471,
+      "tp": 10
+    },
+    {
+      "alert_ratio": 1.6218403488842177,
+      "anomaly_closeness_max": 5.0,
+      "f1": 0.7407407407407407,
+      "fn": 7,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.5882352941176471,
+      "tp": 10
+    },
+    {
+      "alert_ratio": 1.75,
+      "anomaly_closeness_max": 5.0,
+      "f1": 0.7407407407407407,
+      "fn": 7,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.5882352941176471,
+      "tp": 10
+    },
+    {
+      "alert_ratio": 2.0,
+      "anomaly_closeness_max": 5.0,
+      "f1": 0.7407407407407407,
+      "fn": 7,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.5882352941176471,
+      "tp": 10
+    }
+  ],
+  "train_best": {
+    "alert_ratio": 1.5,
+    "anomaly_closeness_max": 23.756522203825984,
+    "f1": 0.9696969696969697,
+    "fn": 1,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 0.9411764705882353,
+    "tp": 16
+  },
+  "train_positives": 17,
+  "train_scored_windows": 130,
+  "tuned_on": "train_only"
+}

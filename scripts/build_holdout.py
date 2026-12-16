@@ -37,19 +37,42 @@ def resolve_paths(value):
 
 
 def load_series(cfg):
-    """Load the raw dataset into per-asset series: {asset: {tag: [float, ...]}}.
+    """Load the dataset into per-asset series: {asset: {tag: [float, ...]}}, plus times.
 
-    Supports csv files (one column per raw source column) and txt (single value per
-    line -> the first configured tag). Rows are in file order; an asset_id_column or
-    the parent directory name defines the asset.
+    Formats:
+      json_records - one JSON per record (converted vault layout, e.g. cycle_0000.json,
+                     1st_test_00000.json); canonical tag -> JSON field name; asset from
+                     the record's asset/test field, else a single asset.
+      csv          - one column per raw source column; asset_id_column or parent dir.
+      txt          - single value per line -> the first configured tag.
     """
     data = cfg["data"]
     path = Path(data["path"])
     columns = data["columns"]  # canonical tag -> {source, unit}
     asset_col = data.get("asset_id_column")
     ts_col = data.get("timestamp_column")
+    fmt = data.get("format")
 
-    files = sorted(path.rglob("*.csv")) if data.get("format") == "csv" else sorted(list(path.rglob("*.txt")) + list(path.rglob("*.dat")))
+    if fmt == "json_records":
+        series, times = {}, {}
+        glob = data.get("record_glob", "*.json")
+        files = sorted(p for p in path.rglob(glob) if p.is_file())
+        if not files:
+            raise SystemExit(f"no json records under {path} matching {glob}")
+        extra_fields = data.get("label_fields", [])
+        for f in files:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+            asset = rec.get("asset") or rec.get("test") or "asset"
+            bucket = series.setdefault(asset, {tag: [] for tag in columns})
+            tbucket = times.setdefault(asset, [])
+            for tag, spec in columns.items():
+                bucket[tag].append(float(rec[spec["source"]]))
+            for lf in extra_fields:
+                series.setdefault(asset, {}).setdefault(lf, []).append(float(rec[lf]))
+            tbucket.append(rec.get("time") or f.stem)
+        return series, times
+
+    files = sorted(path.rglob("*.csv")) if fmt == "csv" else sorted(list(path.rglob("*.txt")) + list(path.rglob("*.dat")))
     if not files:
         raise SystemExit(f"no data files found under {path} (format={data.get('format')})")
 
@@ -102,7 +125,17 @@ def load_series(cfg):
                         bucket[first_tag].append(float("nan"))
     # drop timestamp sidecar keys
     series = {a: v for a, v in series.items() if not a.endswith("::ts")}
-    return series
+    return series, {}
+
+
+def _cmp(op, stat, thr):
+    if op.endswith("lt"):
+        return stat < thr
+    if op.endswith("le"):
+        return stat <= thr
+    if op.endswith("gt"):
+        return stat > thr
+    return stat >= thr
 
 
 def label_window(window_vals, label_rule):
@@ -112,9 +145,17 @@ def label_window(window_vals, label_rule):
         vals = window_vals[label_rule["key"]]
         op, thr = label_rule["op"], float(label_rule["threshold"])
         stat = float(np.nanmin(vals)) if op.endswith("lt") or op.endswith("le") else float(np.nanmax(vals))
-        return int(stat < thr if op.endswith("lt") else stat <= thr if op.endswith("le") else stat > thr if op.endswith("gt") else stat >= thr)
+        return int(_cmp(op, stat, thr))
     if mode == "threshold_any":
-        return int(any(label_window({k: v}, r) for r in label_rule["rules"] for k, v in [(r["key"], window_vals[r["key"]])]))
+        for r in label_rule["rules"]:
+            vals = window_vals[r["key"]]
+            op, thr = r["op"], float(r["threshold"])
+            stat = float(np.nanmin(vals)) if op.endswith("lt") or op.endswith("le") else float(np.nanmax(vals))
+            if _cmp(op, stat, thr):
+                return 1
+        return 0
+    if mode == "field":  # label is a per-record 0/1 field carried as a series; window faulty if any record is
+        return int(float(np.nanmax(window_vals[label_rule["key"]])) >= 1)
     raise ValueError(f"unsupported label mode in window context: {mode}")
 
 
@@ -125,13 +166,14 @@ def build(cfg, args):
     label_rule = cfg["label_rule"]
     split = cfg["split"]
 
-    series = load_series(cfg)
+    series, times = load_series(cfg)
     windows = []
     for asset, tags in sorted(series.items()):
         n = min(len(v) for v in tags.values())
         if n < window:
             continue
         arrays = {tag: np.asarray(v[:n], dtype=float) for tag, v in tags.items()}
+        asset_times = times.get(asset) or []
         for start in range(0, n - window + 1, step):
             wvals = {tag: arr[start:start + window] for tag, arr in arrays.items()}
             if not all(np.isfinite(w).all() for w in wvals.values()):
@@ -144,9 +186,9 @@ def build(cfg, args):
                 "window_id": f"{dataset}:{asset}:{start:06d}",
                 "asset": asset,
                 "start_index": start,
+                "timestamp_start": asset_times[start] if start < len(asset_times) else None,
+                "timestamp_end": asset_times[min(n - 1, start + window - 1)] if asset_times else None,
                 "end_index": start + window,
-                "timestamp_start": None,
-                "timestamp_end": None,
                 "label": int(label),
                 "outcome_label": "anomaly" if label else "normal",
                 "sensors": {tag: [float(x) for x in w] for tag, w in wvals.items()},
@@ -155,7 +197,19 @@ def build(cfg, args):
         raise SystemExit("no windows built")
 
     frac = float(split.get("holdout_fraction", 0.30))
-    if split.get("mode") == "temporal":
+    if split.get("mode") == "temporal_per_asset":
+        # holdout = last frac of windows within EACH asset (right split for run-to-failure)
+        train, holdout = [], []
+        by_asset = {}
+        for w in windows:
+            by_asset.setdefault(w["asset"], []).append(w)
+        for asset, ws in by_asset.items():
+            cut = int(len(ws) * (1.0 - frac))
+            train.extend(ws[:cut])
+            holdout.extend(ws[cut:])
+        mode = "locked_temporal_last_fraction_holdout_per_asset"
+        seed = None
+    elif split.get("mode") == "temporal":
         cut = int(len(windows) * (1.0 - frac))
         train, holdout = windows[:cut], windows[cut:]
         mode = "locked_temporal_last_fraction_holdout"

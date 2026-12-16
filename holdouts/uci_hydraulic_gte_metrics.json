@@ -1,0 +1,379 @@
+{
+  "best_f1": 0.8936170212765957,
+  "best_f1_threshold": 1.7834572126410135,
+  "config": {
+    "aggregator": "max",
+    "alert_ratio": 2.0,
+    "allow_alert": false,
+    "anomaly_closeness_max": 96.95330440777192,
+    "closeness_max": 2.0,
+    "k": 5,
+    "reducer": "mean",
+    "whiten_mode": "zscore"
+  },
+  "confusion_at_best_f1_threshold": [
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      21
+    ]
+  ],
+  "holdout": "holdouts/uci_hydraulic_holdout.json",
+  "holdout_errors": 0,
+  "holdout_windows_scored": 26,
+  "label_rule": {
+    "mode": "threshold_any",
+    "rule": "{\"mode\": \"threshold_any\", \"rules\": [{\"key\": \"valve_condition\", \"op\": \"min_lt\", \"threshold\": 90}, {\"key\": \"pump_leakage\", \"op\": \"max_ge\", \"threshold\": 2}]}",
+    "step": 25,
+    "type": "domain_proxy_labels_not_operator_ground_truth",
+    "window": 50
+  },
+  "positives": 21,
+  "pr_auc_average_precision": 0.9031714145068183,
+  "precision_recall_curve": {
+    "precision": [
+      0.8076923076923077,
+      0.8,
+      0.7916666666666666,
+      0.782608695652174,
+      0.7727272727272727,
+      0.7619047619047619,
+      0.75,
+      0.8571428571428571,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "recall": [
+      1.0,
+      0.9523809523809523,
+      0.9047619047619048,
+      0.8571428571428571,
+      0.8095238095238095,
+      0.7619047619047619,
+      0.7142857142857143,
+      0.5714285714285714,
+      0.5714285714285714,
+      0.47619047619047616,
+      0.38095238095238093,
+      0.0
+    ],
+    "thresholds": [
+      1.7834572126410135,
+      4.120293080421274,
+      10.946675517614755,
+      11.283919473317395,
+      21.34623236111667,
+      39.048412546643064,
+      208852950.99683914,
+      1548977879.0336306,
+      4674622561.792537,
+      5213152786.0030155,
+      5213152786.003016
+    ]
+  },
+  "roc_auc": 0.6142857142857142,
+  "router_config": "holdouts/uci_hydraulic_router_config.json",
+  "rows": [
+    {
+      "anomaly_score": 1548977879.0336306,
+      "closeness_anomaly": 4.757390350067531,
+      "closeness_normal": 2.2803234146138087,
+      "label": 0,
+      "outcome_label": "normal",
+      "status": "ok",
+      "timestamp_start": "cycle_0025",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000025"
+    },
+    {
+      "anomaly_score": 39.048412546643064,
+      "closeness_anomaly": 4.238769633587376,
+      "closeness_normal": 6.824659559204875,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_0425",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000425"
+    },
+    {
+      "anomaly_score": 4674622561.792537,
+      "closeness_anomaly": 8.43520291679759,
+      "closeness_normal": 11.732870842366689,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_0550",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000550"
+    },
+    {
+      "anomaly_score": 10.946675517614755,
+      "closeness_anomaly": 3.334179211393301,
+      "closeness_normal": 6.359982909908507,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_0575",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000575"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 3.8373976998337263,
+      "closeness_normal": 6.422020036211308,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_0625",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000625"
+    },
+    {
+      "anomaly_score": 1.7834572126410135,
+      "closeness_anomaly": 98.51936908287038,
+      "closeness_normal": 96.98823339760483,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_0700",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000700"
+    },
+    {
+      "anomaly_score": 1548977879.0336306,
+      "closeness_anomaly": 4.757390350067531,
+      "closeness_normal": 3.914781466649888,
+      "label": 0,
+      "outcome_label": "normal",
+      "status": "ok",
+      "timestamp_start": "cycle_0750",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000750"
+    },
+    {
+      "anomaly_score": 4.120293080421274,
+      "closeness_anomaly": 8.849204707836966,
+      "closeness_normal": 11.218635702653096,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_0900",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000900"
+    },
+    {
+      "anomaly_score": 11.283919473317395,
+      "closeness_anomaly": 4.799141267246311,
+      "closeness_normal": 7.810932648807918,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_0925",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:000925"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 2.0797163614687917,
+      "closeness_normal": 5.2131527860030165,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1100",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001100"
+    },
+    {
+      "anomaly_score": 21.34623236111667,
+      "closeness_anomaly": 3.350965083238794,
+      "closeness_normal": 6.51313236780797,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1175",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001175"
+    },
+    {
+      "anomaly_score": 4674622561.792537,
+      "closeness_anomaly": 3.2633428094372574,
+      "closeness_normal": 6.047141860835333,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1200",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001200"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 3.906172556756153,
+      "closeness_normal": 5.2131527860030165,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1275",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001275"
+    },
+    {
+      "anomaly_score": 5213152786.0030155,
+      "closeness_anomaly": 7.779997526365415,
+      "closeness_normal": 10.10870511178674,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1350",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001350"
+    },
+    {
+      "anomaly_score": 208852950.99683914,
+      "closeness_anomaly": 4.757390350067531,
+      "closeness_normal": 4.506223509008268,
+      "label": 0,
+      "outcome_label": "normal",
+      "status": "ok",
+      "timestamp_start": "cycle_1525",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001525"
+    },
+    {
+      "anomaly_score": 208852950.99683914,
+      "closeness_anomaly": 4.757390350067531,
+      "closeness_normal": 4.570016183838265,
+      "label": 0,
+      "outcome_label": "normal",
+      "status": "ok",
+      "timestamp_start": "cycle_1575",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001575"
+    },
+    {
+      "anomaly_score": 208852950.99683914,
+      "closeness_anomaly": 4.757390350067531,
+      "closeness_normal": 5.303291552294544,
+      "label": 0,
+      "outcome_label": "normal",
+      "status": "ok",
+      "timestamp_start": "cycle_1600",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001600"
+    },
+    {
+      "anomaly_score": 208852950.99683914,
+      "closeness_anomaly": 6.799798565235929,
+      "closeness_normal": 10.790018709746711,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1625",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001625"
+    },
+    {
+      "anomaly_score": 208852950.99683914,
+      "closeness_anomaly": 8.579671354356117,
+      "closeness_normal": 11.498156976008925,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1650",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001650"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 3.9127315172103416,
+      "closeness_normal": 5.2131527860030165,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1700",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001700"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 3.8287488360182222,
+      "closeness_normal": 5.44198720381154,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1725",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001725"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 3.6621801033375077,
+      "closeness_normal": 5.83070300129234,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1825",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001825"
+    },
+    {
+      "anomaly_score": 5213152786.0030155,
+      "closeness_anomaly": 6.718508025906248,
+      "closeness_normal": 7.958980803042908,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_1850",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:001850"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 3.731560482535707,
+      "closeness_normal": 5.2131527860030165,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_2000",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:002000"
+    },
+    {
+      "anomaly_score": 208852950.99683914,
+      "closeness_anomaly": 4.8634220038651765,
+      "closeness_normal": 6.645480021299305,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_2050",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:002050"
+    },
+    {
+      "anomaly_score": 5213152786.003016,
+      "closeness_anomaly": 3.263906791519883,
+      "closeness_normal": 5.2131527860030165,
+      "label": 1,
+      "outcome_label": "anomaly",
+      "status": "ok",
+      "timestamp_start": "cycle_2100",
+      "verdict": "route_to_human",
+      "window_id": "uci_hydraulic:asset:002100"
+    }
+  ],
+  "source": null,
+  "split": {
+    "holdout_fraction": 0.3,
+    "holdout_positives": 21,
+    "holdout_windows": 26,
+    "mode": "locked_stratified_random_holdout",
+    "seed": 13,
+    "train_positives": 45,
+    "train_windows": 61
+  }
+}

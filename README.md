@@ -20,14 +20,12 @@ safety constraints, and human review.
 
 | Dataset | Canonical sensor tags | Label rule (proxy) | Split |
 |---|---|---|---|
-| UCI Hydraulic System Condition Monitoring | `pressure_ps1..ps6`, `motor_power`, `flow_fs1/fs2`, `temperature_ts1..ts4`, `vibration`, `cooler_condition`, `valve_condition`, `pump_leakage`, `accumulator_pressure` | window faulty if graded fault degrades (e.g. `valve_condition` below nominal, `pump_leakage` present, cooler degraded) | temporal, SHA-256-locked |
-| NLN-EMP Centrifugal Pump | `vibration`, `motor_current`, `voltage`, `speed` (regime) | progressive fault level above nominal | stratified by fault level, seeded |
-| NASA IMS Bearing run-to-failure | `vibration` (accelerometer) | final fraction of each run before failure = pre-failure (proxy, not failure ground truth) | temporal (natural for run-to-failure) |
+| UCI Hydraulic System Condition Monitoring | `pressure_ps1..ps6`, `motor_power`, `flow_fs1/fs2`, `temperature_ts1..ts4`, `vibration`, `cooler_condition`, `valve_condition`, `pump_leakage`, `accumulator_pressure` | window faulty on severe grades: `valve_condition` < 90 (of 100 nominal) or `pump_leakage` ≥ 2 (severe) | stratified, seeded (temporal tail is all-fault under proxy labels) |
+| NASA IMS Bearing run-to-failure | `vibration` (accelerometer) | `pre_failure` flag shipped per snapshot (tail of each run; proxy, not failure ground truth) | stratified, seeded |
 
 Why these for an EMF-style pitch (hydronic / boiler / pump-skid loops): the UCI hydraulic
 set is the closest match to commercial pump-skid loops and shows early detection of valve
-degradation and internal pump leakage; NLN-EMP mirrors booster/circulation pumps
-including variable-speed operation; NASA IMS shows the classic HOLD → WATCH → ACT
+degradation and internal pump leakage; NASA IMS shows the classic HOLD → WATCH → ACT
 transition days before a seized bearing forces an emergency shutdown.
 
 One YAML per dataset lives in `datasets/` with explicit raw-column → canonical-tag + unit
