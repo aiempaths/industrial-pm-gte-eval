@@ -13,9 +13,12 @@ Fill every `[bracket]`; delete nothing. If an artifact does not contain a number
 - Data: historian export `[file]`, `[N] rows at native cadence `[Δ]`, SHA-256 `[hash]`;
   work-order log `[file]`, `[K] raw work orders` → `[N_fault] real fault events` after
   72 h dedup; nuisance-alarm log: `[present / not provided]`.
-- Router: deterministic trust router, frozen configuration `[config source: pre-trial
-  reference library / published benchmark configs]`, config SHA-256 `[hash]`. Window
-  `[W] samples` = `[W×Δ] min`, step `[S] samples`, cool-down `48 h`, matching `[−72 h, +24 h]`.
+- Router: deterministic trust router, frozen pre-trial reference library, config SHA-256
+  `[hash]`. Window `[W] samples` = `[W×Δ] min`, step `[S] samples`, cool-down `48 h`,
+  matching `[−72 h, +24 h]`.
+- Router mode: `[two-sided — reference library [N_normal] normal / [N_anomaly] anomaly windows,
+  library hash [..]]` **or** `[novelty-only — fewer than 3 pre-trial fault events, no anomaly
+  class in reference library; see §5]`.
 - **No tuning was done on the trial period.** Reference library: `[pre-trial library, hash]`
   or `[published benchmark configs, repo link]`.
 - Pre-registration manifest: `trial_manifest.json`, SHA-256 `[hash]`, created `[timestamp]`
@@ -59,6 +62,12 @@ read, not a guarantee; the interval is the honest range.*
   not a prediction of future failures.
 - The router says a window **looked like previously labeled periods**. It does not diagnose or
   name a root cause. Maintenance decisions remain with humans.
+- `[If novelty-only]` This run was **novelty-only**: the site's pre-trial history contained fewer
+  than 3 fault events, so the reference library had no usable anomaly class and the "looks like
+  faulty periods" comparison was empty — the router could only measure closeness to *normal*
+  operation. **That is a limitation of this site's history, not of the engine.** We did not seed
+  this asset with another asset's behavior (no cross-domain fallback); that would be a different
+  experiment with different numbers, reported separately if ever run.
 - If ROC-AUC was computed: footnote only — `[value]`, not a headline, and not a deployment gate.
 
 ## 6. Artifacts and verification

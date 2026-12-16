@@ -89,9 +89,18 @@ circular.
 - During replay, every trial window is scored against **this frozen library only**. Because
   every library window ends before `trial_start`, the strictly-before condition holds by
   construction. **No trial-period window ever enters the library. No exceptions.**
-- If pre-trial labeled history is too thin to form the two classes the scorer needs, the trial
-  uses the **already-published public-benchmark router configs** (geomag/industrial-pm-eval) as
-  the frozen reference and says so in the report (decision log; open question O6).
+- **No cross-domain fallback, ever.** The published benchmark configs (geomag/industrial-pm-eval)
+  are never used to seed a live asset: that would turn the trial into a cross-domain transfer
+  experiment with different numbers, and would break the claim that the router is measured against
+  the asset's own history. Cross-domain transfer, if ever run, is a separate experiment with its
+  own protocol and its own report.
+- **Anomaly-class requirement.** Two-sided scoring requires at least **3 deduplicated pre-trial
+  fault events** in the reference library. If there are fewer (including zero), the trial runs
+  **novelty-only**: each window is scored against *normal* history only — there is no "looks
+  like faulty periods" comparison because that half of the space is empty — and the report is
+  labeled `novelty-only — no anomaly class in reference library` (REPORT_TEMPLATE §5). This is
+  an operational property of the scorer, not just a reporting choice: the two-sided scorer fails
+  loudly (`insufficient_history`) when the anomaly class is empty.
 
 ## 7. Strict time-order replay rule
 

@@ -20,8 +20,9 @@ site (bottom), not an assumption.
    trial out of the label path entirely.
 6. **Reference library frozen pre-trial (library hashed into manifest); strict time-order
    replay with no trial windows ever added** — makes "never tune on the trial" enforceable by
-   construction; if pre-trial history is too thin, fall back to published benchmark router
-   configs and disclose (see O6).
+   construction. **No cross-domain fallback**: published benchmark configs are never used to
+   seed a live asset — that is a cross-domain transfer experiment with different numbers, not a
+   fallback. If a site lacks pre-trial history, the trial runs novelty-only and says so (see 15).
 7. **Gap threshold = 6× median native interval; duplicate timestamps or naive timezones →
    hard abort** — intake fails loudly; nothing is imputed, resampled, or guessed.
 8. **Units: allowed set per canonical tag (bar/kPa, l/min, °C, mm/s RMS or g, W/kW); unknown or
@@ -39,6 +40,12 @@ site (bottom), not an assumption.
     reason, never silent** — manifest hash gates scoring.
 14. **Reporting language: "looked like previously labeled periods", never "predicted/diagnosed
     the fault"** — the output is a trust/escalation signal, not a forecast or root cause.
+15. **Two-sided mode requires ≥3 deduplicated pre-trial fault events; fewer → novelty-only run,
+    labeled in the report limitations** — the two-sided scorer errors loudly
+    (`insufficient_history`) on an empty anomaly class, so with no pre-trial faults the
+    "looks like faulty periods" half of the space is empty and the router is novelty detection
+    only. That caveat is stated in REPORT_TEMPLATE §5 and attributed to the site's history,
+    not the engine.
 
 ## Open questions for the site (answer before intake; do not assume)
 
@@ -48,7 +55,8 @@ site (bottom), not an assumption.
 - O3. Is the native cadence uniform? What is the median interval? Any known outages/gaps?
 - O4. WO granularity: is one WO written per fault event, or can several WOs belong to one event?
 - O5. Does a nuisance-alarm log exist for this asset?
-- O6. Is there any labeled history for this asset *before* the export start (prior trials,
-  maintenance records with confirmed causes)?
+- O6. How many fault events (deduplicated work orders) exist in this asset's history *before*
+  the export start? Fewer than 3 → the trial is novelty-only and the report is labeled that way.
+  Also: any maintenance records with confirmed causes (usable as reference-period labels)?
 - O7. Asset type/model and typical failure modes — needed to judge reference-library fit.
 - O8. Acceptable gap threshold if 6× median is too strict for this site's telemetry?
