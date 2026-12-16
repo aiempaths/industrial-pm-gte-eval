@@ -34,7 +34,7 @@ ENGINE_DIR = Path(os.getenv("ENGINE_DIR", str(BASE_DIR.parent / "geometry api"))
 
 PUBLISH_PATHS = [
     ".gitignore", "README.md", "LICENSE", "requirements.txt",
-    "datasets", "schemas", "holdouts", "eval", "results", "scripts",
+    "datasets", "schemas", "holdouts", "eval", "results", "scripts", "trial",
 ]
 
 
