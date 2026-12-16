@@ -4,6 +4,21 @@ Audience: reliability engineer, not an ML audience. Every number carries its den
 Fill every `[bracket]`; delete nothing. If an artifact does not contain a number, write
 `not in artifacts` — never estimate.
 
+## 0. Reporting language rules (binding)
+
+1. **Every precision figure is printed as four things together, always:** (a) the fraction
+   `TP/E` written as matched episodes over total episodes — **never a bare percentage**;
+   (b) the number of real fault events `N_fault`; (c) the **Wilson 95% interval computed at that
+   exact n** (`n = E`, z = 1.96; formula in PROTOCOL §10), printed to 3 decimals and **never
+   rounded to look tighter than it is**; (d) one plain sentence reading the interval and naming how
+   wide it is at that sample size.
+2. **If `n = E < 10`, prefix the whole figure with `directional, small sample:`.**
+3. **Never omit a metric because it looks weak** — print it with its caveat instead. A missing row
+   reads as hidden; a weak row with its interval reads as honest.
+4. ROC-AUC, if present, is a footnote (§5), never a headline.
+5. Never claim diagnosis or root cause — only that a window *looked like previously labeled
+   periods*. Never call the output a prediction.
+
 ---
 
 ## 1. What we ran, and on what
@@ -29,16 +44,27 @@ Fill every `[bracket]`; delete nothing. If an artifact does not contain a number
 | Metric | Value | Denominator |
 |---|---|---|
 | Alarm episodes per month | `[E/M]` | `[E] episodes / [M] months` |
-| Precision | `[TP/E]` | `[TP] matched episodes / [E] episodes` |
+| Precision | `[directional, small sample: if E<10] [TP]/[E]` | `[TP] matched episodes / [E] episodes` |
 | Miss rate | `[(N_fault − M_w)/N_fault]` | `[N_fault − M_w] missed / [N_fault] real fault events` |
 | Median lead time | `[h] h` | `n = [M_w] matched episodes` (0 → `n/a (0 matched)`) |
 
 Real fault events in the period: **`[N_fault]`** (deduplicated work orders).
 
-**Precision with 95% Wilson interval:** `p̂ = [TP/E] = [x.xx]`, `n = E = [E]` →
-CI = `[lo, hi]`. *Plain language: with only [E] episodes, the true precision could
-plausibly be anywhere in that interval — at this sample size the point estimate is a first
-read, not a guarantee; the interval is the honest range.*
+**Precision figure — print all four parts together (rule 0.1):**
+
+- fraction: `TP/E = [TP]/[E]` (e.g. `3/3`; never a bare `100%`)
+- real fault events: `N_fault = [N_fault]`
+- Wilson 95% interval at this exact n (`p̂ = TP/E`, `n = E`, `z = 1.96`; formula in PROTOCOL §10):
+  `[lo, hi]` to 3 decimals, never rounded tighter
+- plain reading: *"With [E] episodes (n = [E][ — below 10, so this is directional, small
+  sample]), the 95% interval runs [lo] to [hi], which is [hi−lo] wide, so the true precision
+  could plausibly be anywhere in [lo, hi]."*
+
+**Worked example (n = 3, all 3 episodes matched, N_fault = 2):** the precision figure is
+`3/3 = 1.000; N_fault = 2; Wilson 95% = [0.438, 1.000]`, read as: *"With only 3 episodes
+(n = 3 < 10 — directional, small sample), the 95% interval runs 0.438 to 1.000, which is
+0.562 wide: even a perfect 3/3 is consistent with a true precision anywhere in that range,
+so treat it as a first read, not a guarantee."*
 
 ## 3. Every escalation (one row per episode)
 

@@ -9,7 +9,12 @@ is hash-locked at pre-registration (Section 11).
 Hard rules (binding): never tune anything on the trial period; never report a metric without
 its denominator; ROC-AUC is a footnote, never the headline; never claim diagnosis or root
 cause — only that a window *looked like previously labeled periods*; never describe the output
-as a prediction; never state a result the artifacts do not contain.
+as a prediction; never state a result the artifacts do not contain. **Reporting language:**
+every precision figure is printed as four parts together — `TP/E` as a fraction (never a bare
+percentage), `N_fault`, the Wilson 95% interval at that exact n (3 decimals, never rounded to
+look tighter), and one plain sentence naming the interval's width at that n; if `n = E < 10`
+the figure is prefixed `directional, small sample:`; a weak-looking metric is printed with its
+caveat, never omitted.
 
 ---
 

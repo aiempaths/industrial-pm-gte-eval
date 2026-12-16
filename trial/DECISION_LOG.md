@@ -46,6 +46,12 @@ site (bottom), not an assumption.
     "looks like faulty periods" half of the space is empty and the router is novelty detection
     only. That caveat is stated in REPORT_TEMPLATE §5 and attributed to the site's history,
     not the engine.
+16. **Precision is always printed as four parts together — TP/E as a fraction (never a bare
+    percentage), N_fault, the Wilson 95% interval at that exact n to 3 decimals (never rounded to
+    look tighter), and one plain sentence naming the interval's width at that n; n < 10 gets
+    the prefix "directional, small sample:"; weak metrics are printed with caveats, never
+    omitted** — at n=3 a "100%" is really "[0.438, 1.000]", and hiding the interval is how
+    credibility dies in technical review. Worked n=3 example is embedded in REPORT_TEMPLATE §2.
 
 ## Open questions for the site (answer before intake; do not assume)
 
