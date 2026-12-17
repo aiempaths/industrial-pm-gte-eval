@@ -14,7 +14,11 @@ every precision figure is printed as four parts together — `TP/E` as a fractio
 percentage), `N_fault`, the Wilson 95% interval at that exact n (3 decimals, never rounded to
 look tighter), and one plain sentence naming the interval's width at that n; if `n = E < 10`
 the figure is prefixed `directional, small sample:`; a weak-looking metric is printed with its
-caveat, never omitted.
+caveat, never omitted. The precision figure must be self-consistent — `TP ≤ E` and
+`TP ≤ N_fault` (each episode matches at most one work order and vice versa); on violation the
+artifacts are wrong, not the number. No site-identifying data (names, locations, coordinates,
+personnel) in any artifact that enters a publish path — pseudonyms `site S1` / `asset A1` from
+intake (C9); the publish guard scans for local paths, usernames, and the site identifier list.
 
 ---
 
@@ -52,6 +56,10 @@ offending rows; nothing is imputed, resampled, or guessed.
 - **C7 Cadence.** Native cadence must be uniform (C5 enforces); the median interval is reported
   and used to express window/cool-down in hours.
 - **C8 Integrity.** SHA-256 of each raw export is recorded in the pre-registration manifest (§11).
+- **C9 Site privacy.** At intake, assign pseudonyms (`site S1`, `asset A1`) and use them in every
+  filename and artifact. No site names, locations, coordinates, asset serials, or personnel in
+  any file that will enter a publish path. The publish guard scans for local paths, usernames, and
+  the site identifier list (open question O9). The pseudonym mapping stays local, never published.
 
 ## 3. Tag-to-canonical mapping with units
 
@@ -99,13 +107,19 @@ circular.
   experiment with different numbers, and would break the claim that the router is measured against
   the asset's own history. Cross-domain transfer, if ever run, is a separate experiment with its
   own protocol and its own report.
-- **Anomaly-class requirement.** Two-sided scoring requires at least **3 deduplicated pre-trial
-  fault events** in the reference library. If there are fewer (including zero), the trial runs
-  **novelty-only**: each window is scored against *normal* history only — there is no "looks
-  like faulty periods" comparison because that half of the space is empty — and the report is
-  labeled `novelty-only — no anomaly class in reference library` (REPORT_TEMPLATE §5). This is
-  an operational property of the scorer, not just a reporting choice: the two-sided scorer fails
-  loudly (`insufficient_history`) when the anomaly class is empty.
+- **Anomaly-class requirement.** Headline two-sided scoring requires at least **3 deduplicated
+  pre-trial fault events** in the reference library. With **1–2** pre-trial fault events the
+  headline is **novelty-only**; a two-sided run may additionally be reported only in a clearly
+  labeled `EXPLORATORY — NOT HEADLINE` appendix (REPORT_TEMPLATE §7), excluded from the headline
+  numbers, with the same reporting rules. With **0** pre-trial fault events there is no anomaly
+  class — the two-sided scorer fails loudly (`insufficient_history`) — so the trial is
+  **novelty-only** full stop: each window is scored against *normal* history only, and the report
+  is labeled `novelty-only — no anomaly class in reference library` (REPORT_TEMPLATE §5).
+  This is an operational property of the scorer, not just a reporting choice.
+- **Library composition is reported.** The manifest records `N_windows`, `N_normal`, `N_anomaly`
+  and the anomaly share (`N_anomaly / N_windows`) of the reference library; the report (§1) shows
+  it, so a reader can see whether the two-sided matcher or the novelty detector is doing the work
+  at that site.
 
 ## 7. Strict time-order replay rule
 
@@ -163,7 +177,7 @@ Write `trial_manifest.json` containing, for each artifact, its SHA-256 and role:
 | nuisance-alarm log (if any) | context only |
 | trial config YAML (tags+units mapping, W, S, cool-down, matching windows, label rule, router config ref, scorer params) | configuration |
 | metric code file (implements §10 formulas exactly) | metric code |
-| reference library file (§6) | frozen history |
+| reference library file (§6) | frozen history — manifest also records its composition: `N_windows`, `N_normal`, `N_anomaly`, anomaly share |
 
 Plus `created_utc`, analyst name, and `labels_confirmed: false`. **Scoring may not start until
 the manifest exists and its own SHA-256 is recorded.** Any change after this point is an

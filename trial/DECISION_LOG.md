@@ -40,18 +40,29 @@ site (bottom), not an assumption.
     reason, never silent** — manifest hash gates scoring.
 14. **Reporting language: "looked like previously labeled periods", never "predicted/diagnosed
     the fault"** — the output is a trust/escalation signal, not a forecast or root cause.
-15. **Two-sided mode requires ≥3 deduplicated pre-trial fault events; fewer → novelty-only run,
-    labeled in the report limitations** — the two-sided scorer errors loudly
-    (`insufficient_history`) on an empty anomaly class, so with no pre-trial faults the
-    "looks like faulty periods" half of the space is empty and the router is novelty detection
-    only. That caveat is stated in REPORT_TEMPLATE §5 and attributed to the site's history,
-    not the engine.
+15. **Headline two-sided mode requires ≥3 deduplicated pre-trial fault events.** 1–2 pre-trial
+    faults → headline is novelty-only, with an optional clearly labeled `EXPLORATORY — NOT
+    HEADLINE` two-sided arm in REPORT_TEMPLATE §7 (never in §2, same reporting rules). 0 faults →
+    novelty-only only: the two-sided scorer errors loudly (`insufficient_history`) on an empty
+    anomaly class, so the "looks like faulty periods" half of the space is empty and the router
+    is novelty detection only. That caveat is stated in REPORT_TEMPLATE §5 and attributed to the
+    site's history, not the engine.
 16. **Precision is always printed as four parts together — TP/E as a fraction (never a bare
     percentage), N_fault, the Wilson 95% interval at that exact n to 3 decimals (never rounded to
     look tighter), and one plain sentence naming the interval's width at that n; n < 10 gets
     the prefix "directional, small sample:"; weak metrics are printed with caveats, never
     omitted** — at n=3 a "100%" is really "[0.438, 1.000]", and hiding the interval is how
     credibility dies in technical review. Worked n=3 example is embedded in REPORT_TEMPLATE §2.
+17. **Worked example closes: 3/3 with N_fault = 3** — TP ≤ E and TP ≤ N_fault are invariants of
+    the matching rule (each episode matches ≤1 WO, each WO ≤1 episode), so 3 matched episodes
+    require ≥3 fault events; a figure that doesn't close means the artifacts are wrong, never the
+    number. The report self-checks this before publishing.
+18. **Reference-library anomaly share is reported** (manifest + report §1: N_windows, N_anomaly,
+    share %) so a reader can see whether the two-sided matcher or the novelty detector is doing
+    the work at their site.
+19. **Site-identifying data never enters a publish path** — pseudonyms (site S1 / asset A1) assigned
+    at intake (C9); publish guard covers local paths, usernames, and the site identifier list (O9);
+    the pseudonym mapping stays local.
 
 ## Open questions for the site (answer before intake; do not assume)
 
@@ -66,3 +77,6 @@ site (bottom), not an assumption.
   Also: any maintenance records with confirmed causes (usable as reference-period labels)?
 - O7. Asset type/model and typical failure modes — needed to judge reference-library fit.
 - O8. Acceptable gap threshold if 6× median is too strict for this site's telemetry?
+- O9. The pseudonym to use for this site/asset in all published artifacts (`site S1`, `asset A1`),
+  plus the list of site-identifying strings the publish guard must scan for (site name, address,
+  asset serials, personnel names). The real mapping stays local and is never published.
