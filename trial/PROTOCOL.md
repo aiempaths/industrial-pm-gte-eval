@@ -140,9 +140,16 @@ holds with no exceptions. The router's own prior *trial* outputs are never added
 ## 9. Matching rule (episode ↔ work order)
 
 - An episode `e` matches a work order `w` iff `w.time ∈ [e.start − 72 h, e.start + 24 h]`
-  (**look-back 72 h, look-forward 24 h**, both fixed here).
-- Assignment is greedy by smallest `|w.time − e.start|`: each episode matches at most one WO,
-  each WO is matched by at most one episode.
+  (**look-back 72 h, look-forward 24 h**, both fixed here). The window is 96 h wide, which is
+  **wider than the 48 h cool-down**, so one WO can sit in two episodes' windows (and one episode's
+  window can contain several WOs). That is expected, not an error.
+- **Assignment is nearest-only, and collisions are logged, never hidden.** Greedy by smallest
+  `|w.time − e.start|`: each episode matches at most one WO, each WO is matched by at most one
+  episode — so `TP ≤ E` and `TP ≤ N_fault` hold **by construction**, not by hope. Every episode/WO
+  pair that fell inside a matching window but lost the assignment is a **collision**: the
+  losing episode is counted as unmatched (a false positive in precision's denominator), the
+  losing WO is counted as unmatched (a miss), and every collision is written to the matching
+  artifact and printed in the report (§3b) with both timestamps and the |Δt| values.
 - Rationale (decision log): detection is expected *before* the WO is written (positive lead
   time); 72 h look-back absorbs shift-log batching, 24 h look-forward absorbs WOs written
   immediately after an escalation.

@@ -63,6 +63,12 @@ site (bottom), not an assumption.
 19. **Site-identifying data never enters a publish path** — pseudonyms (site S1 / asset A1) assigned
     at intake (C9); publish guard covers local paths, usernames, and the site identifier list (O9);
     the pseudonym mapping stays local.
+20. **Nearest-only matching with logged collisions** — the 96 h matching window (−72 h … +24 h) is
+    wider than the 48 h cool-down, so one WO can sit in two episodes' windows (and one episode can
+    cover several WOs). Greedy nearest |Δt| wins; each WO matches ≤1 episode and each episode
+    ≤1 WO, so `TP ≤ N_fault` and `TP ≤ E` hold by construction. Every collision loser is logged in
+    the matching artifact and printed in report §3b (losing episode = precision FP, losing WO = miss)
+    — counted, never silently dropped, never double-counted.
 
 ## Open questions for the site (answer before intake; do not assume)
 

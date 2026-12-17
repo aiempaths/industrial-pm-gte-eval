@@ -18,9 +18,11 @@ Fill every `[bracket]`; delete nothing. If an artifact does not contain a number
 4. ROC-AUC, if present, is a footnote (§5), never a headline.
 5. Never claim diagnosis or root cause — only that a window *looked like previously labeled
    periods*. Never call the output a prediction.
-6. **The precision figure must be self-consistent:** `TP ≤ E` and `TP ≤ N_fault` (each episode
-   matches at most one work order and vice versa). If the artifacts violate this, the artifacts
-   are wrong — fix them before publishing; never adjust a number to make the figure close.
+6. **The precision figure must be self-consistent:** `TP ≤ E` and `TP ≤ N_fault`. This holds by
+   construction because matching is nearest-only (one WO ↔ at most one episode, one episode ↔
+   at most one WO); every collision loser is logged in §3b, not hidden. If the artifacts violate
+   the invariant, the artifacts are wrong — fix them before publishing; never adjust a number
+   to make the figure close.
 7. **No site-identifying data in any published artifact** — sites and assets are pseudonymized at
    intake (`site S1`, `asset A1`); no names, locations, coordinates, or personnel in anything that
    enters a publish path. The publish guard scans for local paths, usernames, and the site
@@ -81,6 +83,17 @@ so treat it as a first read, not a guarantee."*
 | # | Episode start (UTC) | Episode end (UTC) | Verdict | Evidence summary (what the window looked like vs. labeled history: closeness to normal vs. anomaly, rule warnings) | Matched WO? (WO id, time) | Lead time (h) |
 |---|---|---|---|---|---|---|
 | 1 | … | … | route_to_human | … | yes/no | … |
+
+### 3b. Matching collisions (required — nearest-only assignment losers)
+
+The matching window (−72 h … +24 h = 96 h) is wider than the 48 h cool-down, so one work order
+can fall in two episodes' windows (and vice versa). Only the nearest |Δt| is matched; every
+collision is listed here. Losing episodes count as unmatched (precision FP); losing WOs count
+as missed. `TP ≤ E` and `TP ≤ N_fault` hold by construction; this table is the proof.
+
+| WO (id, time) | Episode (start) | |Δt| (h) | Won / lost | Losing candidate (episode or WO) | Its |Δt| (h) |
+|---|---|---|---|---|---|
+| … | … | … | won | … | … |
 
 ## 4. Misses (real fault events with no matching episode)
 
