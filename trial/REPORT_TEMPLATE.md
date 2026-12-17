@@ -91,9 +91,9 @@ can fall in two episodes' windows (and vice versa). Only the nearest |Δt| is ma
 collision is listed here. Losing episodes count as unmatched (precision FP); losing WOs count
 as missed. `TP ≤ E` and `TP ≤ N_fault` hold by construction; this table is the proof.
 
-| WO (id, time) | Episode (start) | |Δt| (h) | Won / lost | Losing candidate (episode or WO) | Its |Δt| (h) |
-|---|---|---|---|---|---|
-| … | … | … | won | … | … |
+| WO (id, time) | Episode (start) | |Δt| (h) | Won / lost | Losing candidate (episode or WO) | Its |Δt| (h) | Tie-break applied (if exact tie: earlier WO time / earlier episode start / lower id) |
+|---|---|---|---|---|---|---|
+| … | … | … | won | … | … | … |
 
 ## 4. Misses (real fault events with no matching episode)
 

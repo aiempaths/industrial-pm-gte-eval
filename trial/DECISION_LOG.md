@@ -69,6 +69,12 @@ site (bottom), not an assumption.
     ≤1 WO, so `TP ≤ N_fault` and `TP ≤ E` hold by construction. Every collision loser is logged in
     the matching artifact and printed in report §3b (losing episode = precision FP, losing WO = miss)
     — counted, never silently dropped, never double-counted.
+21. **Exact |Δt| ties break deterministically: earlier WO timestamp, then earlier episode start,
+    then lower WO id, then lower episode id** — a total order over candidate pairs, greedy match
+    requiring both sides unmatched; ties are logged in §3b with the rule applied. The metric code
+    implementing exactly this order is SHA-256-hashed into the pre-registration manifest, pinning
+    the rule to the code: replays are bit-identical, and reproducibility is the claim, so the
+    tie-break may not be left to whatever the code happens to do.
 
 ## Open questions for the site (answer before intake; do not assume)
 

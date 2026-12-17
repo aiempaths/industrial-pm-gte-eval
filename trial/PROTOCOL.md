@@ -150,6 +150,14 @@ holds with no exceptions. The router's own prior *trial* outputs are never added
   losing episode is counted as unmatched (a false positive in precision's denominator), the
   losing WO is counted as unmatched (a miss), and every collision is written to the matching
   artifact and printed in the report (§3b) with both timestamps and the |Δt| values.
+- **Exact ties in |Δt| are broken deterministically.** Candidate (episode, WO) pairs are totally
+  ordered by: (1) smaller `|Δt|` wins; (2) exact tie → **earlier WO timestamp wins**; (3) still tied →
+  earlier episode start wins; (4) still tied → **lower WO id, then lower episode id**
+  (lexicographic). Greedy assignment walks the pairs in this order and matches only if both sides
+  are still unmatched. Ties and their resolution are logged in the matching artifact and shown in
+  report §3b with the rule applied. The metric code implementing exactly this order is hashed into
+  the pre-registration manifest (§11), so the tie-break is pinned to the code and replays are
+  bit-identical — without a stated rule the tie-break would be whatever the code happens to do.
 - Rationale (decision log): detection is expected *before* the WO is written (positive lead
   time); 72 h look-back absorbs shift-log batching, 24 h look-forward absorbs WOs written
   immediately after an escalation.
